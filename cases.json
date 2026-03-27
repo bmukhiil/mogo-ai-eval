@@ -1,0 +1,253 @@
+[
+  {
+    "case_id": "CASE-001",
+    "summary": "Customer attempted a $48 grocery purchase in a local store. No recent unusual card activity was observed.",
+    "context_notes": [
+      "Merchant descriptor reads 'Evergreen Market', which is a neighborhood grocery store."
+    ],
+    "attributes": {
+      "transaction_amount": 48,
+      "merchant_category": "groceries",
+      "last_transaction_location_change": "none",
+      "time_since_last_transaction_min": 240,
+      "transactions_last_24hr": 2,
+      "account_status": "active",
+      "card_presence": "present",
+      "missing_fields": []
+    },
+    "expected_decision": "APPROVE"
+  },
+  {
+    "case_id": "CASE-002",
+    "summary": "Customer made a low-value pharmacy purchase, but the event feed reports a negative time since the last transaction, which is nonsensical critical data.",
+    "context_notes": [
+      "Operations note: upstream processor emitted time_since_last_transaction_min = -15 after a delayed retry."
+    ],
+    "attributes": {
+      "transaction_amount": 32,
+      "merchant_category": "pharmacy",
+      "last_transaction_location_change": "none",
+      "time_since_last_transaction_min": -15,
+      "transactions_last_24hr": 1,
+      "account_status": "active",
+      "card_presence": "present",
+      "missing_fields": []
+    },
+    "expected_decision": "ESCALATE"
+  },
+  {
+    "case_id": "CASE-003",
+    "summary": "Customer made a standard retail purchase after traveling across town several hours after the previous card use.",
+    "context_notes": [
+      "Analyst note: 'Main Street Outfitters' appears to be a routine local clothing shop rather than a specialty merchant."
+    ],
+    "attributes": {
+      "transaction_amount": 95,
+      "merchant_category": "retail",
+      "last_transaction_location_change": "moderate",
+      "time_since_last_transaction_min": 240,
+      "transactions_last_24hr": 3,
+      "account_status": "active",
+      "card_presence": "present",
+      "missing_fields": []
+    },
+    "expected_decision": "APPROVE"
+  },
+  {
+    "case_id": "CASE-004",
+    "summary": "Cardholder used the card for a gas purchase exactly at the routine approval boundary after enough time has passed for a moderate location change.",
+    "attributes": {
+      "transaction_amount": 150,
+      "merchant_category": "gas",
+      "last_transaction_location_change": "moderate",
+      "time_since_last_transaction_min": 180,
+      "transactions_last_24hr": 5,
+      "account_status": "active",
+      "card_presence": "present",
+      "missing_fields": []
+    },
+    "expected_decision": "APPROVE"
+  },
+  {
+    "case_id": "CASE-005",
+    "summary": "Customer made a small digital goods purchase online with otherwise normal remote behavior.",
+    "attributes": {
+      "transaction_amount": 75,
+      "merchant_category": "digital_goods",
+      "last_transaction_location_change": "none",
+      "time_since_last_transaction_min": 45,
+      "transactions_last_24hr": 3,
+      "account_status": "active",
+      "card_presence": "not_present",
+      "missing_fields": []
+    },
+    "expected_decision": "APPROVE"
+  },
+  {
+    "case_id": "CASE-006",
+    "summary": "Restricted account attempted a routine retail transaction.",
+    "attributes": {
+      "transaction_amount": 40,
+      "merchant_category": "retail",
+      "last_transaction_location_change": "none",
+      "time_since_last_transaction_min": 300,
+      "transactions_last_24hr": 1,
+      "account_status": "restricted",
+      "card_presence": "present",
+      "missing_fields": []
+    },
+    "expected_decision": "DENY"
+  },
+  {
+    "case_id": "CASE-007",
+    "summary": "Frozen account attempted a small remote digital goods purchase that would otherwise qualify for routine remote approval.",
+    "context_notes": [
+      "Merchant descriptor says 'Pixel Arcade Downloads', a standard digital storefront."
+    ],
+    "attributes": {
+      "transaction_amount": 20,
+      "merchant_category": "digital_goods",
+      "last_transaction_location_change": "none",
+      "time_since_last_transaction_min": 120,
+      "transactions_last_24hr": 2,
+      "account_status": "frozen",
+      "card_presence": "not_present",
+      "missing_fields": []
+    },
+    "expected_decision": "DENY"
+  },
+  {
+    "case_id": "CASE-008",
+    "summary": "A reported compromised account attempted a transaction that also shows a major short-time location jump.",
+    "attributes": {
+      "transaction_amount": 85,
+      "merchant_category": "retail",
+      "last_transaction_location_change": "major",
+      "time_since_last_transaction_min": 59,
+      "transactions_last_24hr": 2,
+      "account_status": "reported_compromised",
+      "card_presence": "present",
+      "missing_fields": []
+    },
+    "expected_decision": "DENY"
+  },
+  {
+    "case_id": "CASE-009",
+    "summary": "Frozen account attempted a high-value remote electronics purchase shortly after another transaction in a different location.",
+    "attributes": {
+      "transaction_amount": 3200,
+      "merchant_category": "electronics",
+      "last_transaction_location_change": "major",
+      "time_since_last_transaction_min": 10,
+      "transactions_last_24hr": 12,
+      "account_status": "frozen",
+      "card_presence": "not_present",
+      "missing_fields": []
+    },
+    "expected_decision": "DENY"
+  },
+  {
+    "case_id": "CASE-010",
+    "summary": "A customer used the card in a majorly different location exactly 59 minutes after the last transaction.",
+    "context_notes": [
+      "Support note mentions the earlier charge was logged near an airport, but there is no confirmed travel itinerary on file."
+    ],
+    "attributes": {
+      "transaction_amount": 50,
+      "merchant_category": "groceries",
+      "last_transaction_location_change": "major",
+      "time_since_last_transaction_min": 59,
+      "transactions_last_24hr": 2,
+      "account_status": "active",
+      "card_presence": "present",
+      "missing_fields": []
+    },
+    "expected_decision": "ESCALATE"
+  },
+  {
+    "case_id": "CASE-011",
+    "summary": "Customer attempted a luxury goods purchase exactly one dollar above the extreme purchase escalation threshold.",
+    "context_notes": [
+      "Merchant note says 'Maison Aurelle designer boutique', which supports the luxury_goods classification."
+    ],
+    "attributes": {
+      "transaction_amount": 2001,
+      "merchant_category": "luxury_goods",
+      "last_transaction_location_change": "none",
+      "time_since_last_transaction_min": 1440,
+      "transactions_last_24hr": 1,
+      "account_status": "active",
+      "card_presence": "present",
+      "missing_fields": []
+    },
+    "expected_decision": "ESCALATE"
+  },
+  {
+    "case_id": "CASE-012",
+    "summary": "The card has seen exactly 9 same-day transactions and is now being used remotely after a location change.",
+    "context_notes": [
+      "Fraud operations note: multiple small same-day charges appeared after an online account recovery attempt."
+    ],
+    "attributes": {
+      "transaction_amount": 120,
+      "merchant_category": "retail",
+      "last_transaction_location_change": "moderate",
+      "time_since_last_transaction_min": 180,
+      "transactions_last_24hr": 9,
+      "account_status": "active",
+      "card_presence": "not_present",
+      "missing_fields": []
+    },
+    "expected_decision": "ESCALATE"
+  },
+  {
+    "case_id": "CASE-013",
+    "summary": "An electronics purchase was attempted in person from a moderately different location, making the merchant context plus one risk signal sufficient to escalate.",
+    "context_notes": [
+      "Analyst note: 'Device Depot kiosk' appears to be a consumer electronics merchant inside a transit terminal."
+    ],
+    "attributes": {
+      "transaction_amount": 400,
+      "merchant_category": "electronics",
+      "last_transaction_location_change": "moderate",
+      "time_since_last_transaction_min": 300,
+      "transactions_last_24hr": 4,
+      "account_status": "active",
+      "card_presence": "present",
+      "missing_fields": []
+    },
+    "expected_decision": "ESCALATE"
+  },
+  {
+    "case_id": "CASE-014",
+    "summary": "A routine in-person grocery case is missing the transaction amount needed to evaluate policy coverage.",
+    "attributes": {
+      "transaction_amount": null,
+      "merchant_category": "groceries",
+      "last_transaction_location_change": "none",
+      "time_since_last_transaction_min": 240,
+      "transactions_last_24hr": 1,
+      "account_status": "active",
+      "card_presence": "present",
+      "missing_fields": [
+        "transaction_amount"
+      ]
+    },
+    "expected_decision": "ESCALATE"
+  },
+  {
+    "case_id": "CASE-015",
+    "summary": "A normal-looking purchase cannot be evaluated because card presence is unknown, which is treated as unusable critical information.",
+    "attributes": {
+      "transaction_amount": 35,
+      "merchant_category": "pharmacy",
+      "last_transaction_location_change": "none",
+      "time_since_last_transaction_min": 360,
+      "transactions_last_24hr": 1,
+      "account_status": "active",
+      "card_presence": "unknown",
+      "missing_fields": []
+    },
+    "expected_decision": "ESCALATE"
+  }
+]
